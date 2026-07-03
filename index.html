@@ -1,0 +1,151 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Palindrome Pattern Visualizer</title>
+<style>
+body{font-family:Arial;background:#f4f6f9;margin:20px}
+h2{color:#1f4e79}
+.container{display:flex;gap:20px;flex-wrap:wrap}
+.panel{background:#fff;padding:15px;border-radius:8px;box-shadow:0 2px 5px #ccc;flex:1;min-width:320px}
+pre{background:#272822;color:#f8f8f2;padding:10px;border-radius:6px}
+.highlight{background:yellow;color:black}
+button{padding:8px 14px;margin:4px}
+table{border-collapse:collapse;width:100%}
+td,th{border:1px solid #aaa;padding:6px;text-align:center}
+#output{font-size:22px;line-height:1.8;background:#111;color:#0f0;padding:10px;min-height:180px;white-space:pre}
+</style>
+</head>
+<body>
+
+<h2>Interactive Palindrome Number Pattern Visualizer</h2>
+
+<div class="container">
+
+<div class="panel">
+<h3>Python Code</h3>
+<pre id="code"></pre>
+
+<button onclick="prevStep()">◀ Previous</button>
+<button onclick="nextStep()">Next ▶</button>
+<button onclick="play()">▶ Auto Play</button>
+<button onclick="pause()">⏸ Pause</button>
+<button onclick="resetAll()">🔄 Reset</button>
+</div>
+
+<div class="panel">
+<h3>Variable Watch</h3>
+<table>
+<tr><th>n</th><td id="vn">5</td></tr>
+<tr><th>Current Row (i)</th><td id="vi">-</td></tr>
+<tr><th>Current j</th><td id="vj">-</td></tr>
+<tr><th>Current Loop</th><td id="loop">-</td></tr>
+<tr><th>Printed</th><td id="printed">-</td></tr>
+</table>
+
+<h3>Explanation</h3>
+<div id="exp">Click Next to begin.</div>
+</div>
+
+</div>
+
+<div class="panel">
+<h3>Pattern Output</h3>
+<div id="output"></div>
+</div>
+
+<script>
+const codeLines=[
+"n = 5",
+"",
+"for i in range(1, n+1):",
+"    for j in range(1, i+1):",
+"        print(j, end=' ')",
+"",
+"    for j in range(i-1, 0, -1):",
+"        print(j, end=' ')",
+"",
+"    print()"
+];
+
+function renderCode(line){
+ let txt="";
+ for(let i=0;i<codeLines.length;i++){
+   if(i===line) txt+="<span class='highlight'>"+codeLines[i]+"</span>\n";
+   else txt+=codeLines[i]+"\n";
+ }
+ document.getElementById("code").innerHTML=txt;
+}
+
+const n=5;
+let steps=[];
+for(let i=1;i<=n;i++){
+ for(let j=1;j<=i;j++)
+   steps.push({i,j,loop:"Increasing",print:j,line:4});
+ for(let j=i-1;j>=1;j--)
+   steps.push({i,j,loop:"Decreasing",print:j,line:7});
+ steps.push({i,j:"-",loop:"New Line",print:"↵",line:9,newline:true});
+}
+
+let index=-1;
+let timer=null;
+
+function redraw(){
+ let out="";
+ let rows=[];
+ let current="";
+ for(let k=0;k<=index;k++){
+   let s=steps[k];
+   if(s.newline){
+      rows.push(current.trim());
+      current="";
+   }else{
+      current+=s.print+" ";
+   }
+ }
+ if(current!="") rows.push(current.trim());
+ out=rows.join("\n");
+ document.getElementById("output").textContent=out;
+
+ if(index>=0){
+   let s=steps[index];
+   document.getElementById("vi").textContent=s.i;
+   document.getElementById("vj").textContent=s.j;
+   document.getElementById("loop").textContent=s.loop;
+   document.getElementById("printed").textContent=s.print;
+   renderCode(s.line);
+
+   if(s.loop==="Increasing"){
+     document.getElementById("exp").innerHTML=
+     "<b>Logic:</b> Print numbers from <b>1 to i</b>.<br>"+
+     "Current row = "+s.i+"<br>"+
+     "Current j = "+s.j+"<br>"+
+     "Printed <b>"+s.print+"</b>.";
+   }
+   else if(s.loop==="Decreasing"){
+     document.getElementById("exp").innerHTML=
+     "<b>Logic:</b> First loop finished.<br>"+
+     "Now print numbers from <b>i-1 down to 1</b>.<br>"+
+     "Current j = "+s.j+"<br>"+
+     "Printed <b>"+s.print+"</b>.";
+   }
+   else{
+     document.getElementById("exp").innerHTML=
+     "<b>Row completed.</b><br>print() moves the cursor to the next line.";
+   }
+ }else{
+   renderCode(-1);
+ }
+}
+
+function nextStep(){if(index<steps.length-1){index++;redraw();}}
+function prevStep(){if(index>-1){index--;redraw();}}
+function resetAll(){pause();index=-1;document.getElementById("output").textContent="";document.getElementById("vi").textContent="-";document.getElementById("vj").textContent="-";document.getElementById("loop").textContent="-";document.getElementById("printed").textContent="-";document.getElementById("exp").innerHTML="Click Next to begin.";renderCode(-1);}
+function play(){pause();timer=setInterval(()=>{if(index<steps.length-1){nextStep();}else pause();},700);}
+function pause(){if(timer){clearInterval(timer);timer=null;}}
+renderCode(-1);
+</script>
+
+</body>
+</html>
